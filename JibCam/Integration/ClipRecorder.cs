@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Jibbers.Sdk;
 using Jibbers.Sdk.Interop;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>
 /// Records what the phone camera films into an MP4 (H.264 at 60 fps, and the game's own sound as
@@ -68,7 +68,7 @@ internal sealed unsafe class ClipRecorder : IDisposable
                 ready.TrySetResult(e.Message);
                 log($"recording failed: {e.Message}");
             }
-        }) { IsBackground = true, Name = "PhoneCam encoder" };
+        }) { IsBackground = true, Name = "JibCam encoder" };
         thread.Start();
         if (!ready.Task.Wait(8000)) throw new InvalidOperationException("the video encoder didn't start");
         if (ready.Task.Result is { } error) throw new InvalidOperationException(error);

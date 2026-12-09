@@ -1,6 +1,6 @@
 using Jibbers.Sdk;
 
-namespace PhoneCam;
+namespace JibCam;
 
 /// <summary>Vector and quaternion math in Unity's conventions (left-handed, Y up, +Z forward). No game calls.</summary>
 internal static class CamMath

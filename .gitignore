@@ -17,5 +17,4 @@ Thumbs.db
 # Test leftovers
 *.wav
 *.mp4
-!PhoneCam/web/keepawake.mp4
 __pycache__/

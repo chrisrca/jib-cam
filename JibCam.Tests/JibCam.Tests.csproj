@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests that run without the game: dotnet run -c Release -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <JibbersGame Condition="'$(JibbersGame)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Jibbers</JibbersGame>
+    <JibbersSdk Condition="'$(JibbersSdk)' == '' And Exists('$(JibbersGame)\JibbersMods\dotnet\Jibbers.Sdk.dll')">$(JibbersGame)\JibbersMods\dotnet\Jibbers.Sdk.dll</JibbersSdk>
+    <JibbersSdk Condition="'$(JibbersSdk)' == ''">$(MSBuildThisFileDirectory)..\lib\Jibbers.Sdk.dll</JibbersSdk>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Jibbers.Sdk"><HintPath>$(JibbersSdk)</HintPath></Reference>
+    <Compile Include="..\JibCam\CamMath.cs" Link="Mod\CamMath.cs" />
+    <Compile Include="..\JibCam\PhoneLink.cs" Link="Mod\PhoneLink.cs" />
+    <Compile Include="..\JibCam\Server\*.cs" Link="Mod\Server\%(Filename).cs" />
+    <Compile Include="..\JibCam\Integration\ClipRecorder.cs" Link="Mod\ClipRecorder.cs" />
+    <Compile Include="..\JibCam\Integration\AudioTap.cs" Link="Mod\AudioTap.cs" />
+    <Compile Include="..\JibCam\Integration\FmodTap.cs" Link="Mod\FmodTap.cs" />
+    <Compile Include="..\JibCam\Qr\*.cs" Link="Mod\Qr\%(Filename).cs" />
+    <Compile Include="..\JibCam\Imaging\*.cs" Link="Mod\Imaging\%(Filename).cs" />
+    <Compile Include="..\JibCam\Web\*.cs" Link="Mod\Web\%(Filename).cs" />
+  </ItemGroup>
+
+</Project>

@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Jibbers.Sdk;
 using Jibbers.Sdk.Interop;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>
 /// Copies textures from the GPU without stopping the game (Unity's AsyncGPUReadback): a request is

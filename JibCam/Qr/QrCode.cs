@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace PhoneCam.Qr;
+namespace JibCam.Qr;
 
 /// <summary>
 /// A small QR code encoder: byte mode at error correction level H (30%, so a logo can cover the

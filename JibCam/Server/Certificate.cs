@@ -4,17 +4,17 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
-namespace PhoneCam.Server;
+namespace JibCam.Server;
 
 /// <summary>
-/// The HTTPS certificate and access code, kept in %LOCALAPPDATA%\Jibbers\PhoneCam. Phones only
+/// The HTTPS certificate and access code, kept in %LOCALAPPDATA%\Jibbers\JibCam. Phones only
 /// give a web page the motion sensors over HTTPS, so the mod serves the page with a self-signed
 /// certificate for the PC's own addresses (the phone shows a warning once; accept it). It is made
 /// again when the PC's address changes or it nears its end.
 /// </summary>
 internal static class Certificate
 {
-    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jibbers", "PhoneCam");
+    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jibbers", "JibCam");
 
     /// <summary>This PC's IPv4 addresses on the local network, the likeliest one first.</summary>
     public static List<IPAddress> LocalAddresses()
@@ -57,7 +57,7 @@ internal static class Certificate
     public static X509Certificate2 For(IReadOnlyList<IPAddress> addresses, Action<string> log)
     {
         Directory.CreateDirectory(Folder);
-        var pfx = Path.Combine(Folder, "phonecam.pfx");
+        var pfx = Path.Combine(Folder, "jibcam.pfx");
         if (File.Exists(pfx))
         {
             try
@@ -95,7 +95,7 @@ internal static class Certificate
     static byte[] Make(IReadOnlyList<IPAddress> addresses)
     {
         using var rsa = RSA.Create(2048);
-        var request = new CertificateRequest("CN=Jibbers Phone Cam", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var request = new CertificateRequest("CN=Jibbers Jib Cam", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         var san = new SubjectAlternativeNameBuilder();
         foreach (var a in addresses) san.AddIpAddress(a);
         san.AddIpAddress(IPAddress.Loopback);

@@ -12,8 +12,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <AssemblyName>PhoneCam</AssemblyName>
-    <RootNamespace>PhoneCam</RootNamespace>
+    <AssemblyName>JibCam</AssemblyName>
+    <RootNamespace>JibCam</RootNamespace>
     <Version>1.0.0</Version>
     <JibbersGame Condition="'$(JibbersGame)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Jibbers</JibbersGame>
     <!-- The SDK: the copy installed in the game, else the one built from the JibbersModLoader repo (lib\). -->
@@ -27,11 +27,6 @@
       <HintPath>$(JibbersSdk)</HintPath>
       <Private>false</Private>
     </Reference>
-    <!-- The phone's web page ships inside the DLL. -->
-    <EmbeddedResource Include="web\index.html" LogicalName="PhoneCam.index.html" />
-    <EmbeddedResource Include="web\keepawake.mp4" LogicalName="PhoneCam.keepawake.mp4" />
-    <!-- The game's own fonts (SIL Open Font License, see web\fonts\OFL-*.txt), for the phone page. -->
-    <EmbeddedResource Include="web\fonts\*.woff2" LogicalName="PhoneCam.fonts.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Only install when the mod loader is there (JibbersMods\cs exists). -->

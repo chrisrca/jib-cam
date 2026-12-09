@@ -5,11 +5,11 @@ using Jibbers.Sdk;
 using Jibbers.Sdk.Game.Event;
 using Jibbers.Sdk.Interop;
 using Jibbers.Sdk.Symbols;
-using PhoneCam.Integration;
-using PhoneCam.Server;
+using JibCam.Integration;
+using JibCam.Server;
 using Follow = Jibbers.Sdk.Game.Camera.Follow;
 
-namespace PhoneCam;
+namespace JibCam;
 
 /// <summary>
 /// Jib Cam: film your replays with your phone. The mod serves a web page on your network; scan
@@ -17,7 +17,7 @@ namespace PhoneCam;
 /// shot full screen, walk with a thumb stick, drag to nudge the aim, pinch to zoom, or lock the
 /// camera on the rider. Clips are saved as MP4 in Videos\Jibbers Clips.
 /// </summary>
-public sealed class PhoneCamMod : JibbersMod
+public sealed class JibCamMod : JibbersMod
 {
     const int Port = 47830;
 

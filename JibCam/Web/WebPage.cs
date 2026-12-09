@@ -1,3 +1,12 @@
+namespace JibCam.Web;
+
+/// <summary>
+/// The phone's web page, served by <see cref="Server.WebServer"/>: one self-contained HTML page (its
+/// script and styles inline). Kept as C# so the mod is plain source; edit the HTML in place.
+/// </summary>
+internal static class WebPage
+{
+    public const string Html = """
 <!doctype html>
 <html lang="en">
 <head>
@@ -575,3 +584,5 @@
 </script>
 </body>
 </html>
+""";
+}

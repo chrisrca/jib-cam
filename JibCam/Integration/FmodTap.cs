@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>
 /// A tap on an FMOD mix for the clip. Small DSPs of ours sit on the game's sound-effect buses
@@ -184,8 +184,8 @@ internal sealed unsafe class FmodTap : IAudioTap, IDisposable
         try
         {
             Check(FMOD_System_GetMasterChannelGroup(core, out tap.group), "master channel group");
-            tap.description = Describe("PhoneCam tap"u8, &Mix);
-            tap.sourceDescription = Describe("PhoneCam source"u8, &FromSource);
+            tap.description = Describe("JibCam tap"u8, &Mix);
+            tap.sourceDescription = Describe("JibCam source"u8, &FromSource);
             Check(FMOD_System_CreateDSP(core, (void*)tap.description, out tap.dsp), "making the tap");
             Check(FMOD_ChannelGroup_AddDSP(tap.group, 0, tap.dsp), "adding the tap"); // 0: the head, the last before the output
         }

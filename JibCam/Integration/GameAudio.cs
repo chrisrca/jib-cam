@@ -3,7 +3,7 @@ using Jibbers.Sdk;
 using Jibbers.Sdk.Interop;
 using Jibbers.Sdk.Symbols;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>
 /// The game's own sound, for clips. Jibbers plays its sound with FMOD (fmodstudio.dll): an

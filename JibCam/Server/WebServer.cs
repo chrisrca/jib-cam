@@ -5,7 +5,7 @@ using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
-namespace PhoneCam.Server;
+namespace JibCam.Server;
 
 /// <summary>
 /// A small web server for the phone's page, on threads of its own (never the game's). Plain HTTP
@@ -32,7 +32,7 @@ internal sealed class WebServer : IDisposable
     readonly Func<string?> lastClip;
     readonly Action<string> log;
     readonly byte[] page, keepAwake;
-    readonly Dictionary<string, byte[]> fonts = new();
+    readonly Dictionary<string, byte[]> fonts;
     readonly List<TcpClient> clients = new();
     TcpListener? listener;
     volatile bool stopping;
@@ -45,20 +45,9 @@ internal sealed class WebServer : IDisposable
         this.link = link;
         this.lastClip = lastClip;
         this.log = log;
-        page = Resource("PhoneCam.index.html");
-        keepAwake = Resource("PhoneCam.keepawake.mp4");
-        foreach (var name in typeof(WebServer).Assembly.GetManifestResourceNames())
-            if (name.StartsWith("PhoneCam.fonts.", StringComparison.Ordinal))
-                fonts["/fonts/" + name["PhoneCam.fonts.".Length..]] = Resource(name);
-    }
-
-    static byte[] Resource(string name)
-    {
-        using var s = typeof(WebServer).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidOperationException($"{name} is missing from the DLL");
-        using var ms = new MemoryStream();
-        s.CopyTo(ms);
-        return ms.ToArray();
+        page = Encoding.UTF8.GetBytes(Web.WebPage.Html);
+        keepAwake = Web.WebAssets.KeepAwakeMp4();
+        fonts = Web.WebAssets.Fonts();
     }
 
     public bool Secure => certificate is not null;
@@ -68,7 +57,7 @@ internal sealed class WebServer : IDisposable
     {
         listener = new TcpListener(IPAddress.Any, port);
         listener.Start();
-        new Thread(AcceptLoop) { IsBackground = true, Name = "PhoneCam web server" }.Start();
+        new Thread(AcceptLoop) { IsBackground = true, Name = "JibCam web server" }.Start();
     }
 
     void AcceptLoop()
@@ -85,7 +74,7 @@ internal sealed class WebServer : IDisposable
                 if (clients.Count >= MaxClients) { client.Dispose(); continue; }
                 clients.Add(client);
             }
-            new Thread(() => Serve(client)) { IsBackground = true, Name = "PhoneCam web client" }.Start();
+            new Thread(() => Serve(client)) { IsBackground = true, Name = "JibCam web client" }.Start();
         }
     }
 

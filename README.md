@@ -14,13 +14,13 @@ what it films, full screen, in its web browser (no app). Clips are saved as MP4 
 2. Build and install the mod (needs the .NET 8 SDK):
 
    ```powershell
-   cd PhoneCam
+   cd JibCam
    dotnet build -c Release
    ```
 
-   With the loader installed, the build copies `PhoneCam.dll` to
+   With the loader installed, the build copies `JibCam.dll` to
    `C:\Program Files (x86)\Steam\steamapps\common\Jibbers\JibbersMods\cs\`. If the loader isn't
-   there yet, copy `PhoneCam\bin\Release\net8.0\PhoneCam.dll` there yourself.
+   there yet, copy `JibCam\bin\Release\net8.0\JibCam.dll` there yourself.
 3. Restart the game.
 
 ## Use
@@ -49,7 +49,7 @@ what it films, full screen, in its web browser (no app). Clips are saved as MP4 
 
 The QR code stays in the top left of the game's screen during replays.
 Clips are saved on the PC in `Videos\Jibbers Clips`.
-The page uses the game's own fonts (Barlow Condensed and Inconsolata; SIL Open Font License, in `PhoneCam/web/fonts`).
+The page uses the game's own fonts (Barlow Condensed and Inconsolata; SIL Open Font License, see `JibCam/Web`).
 
 Use the game's replay controls on the PC (play, pause, scrub, slow motion) while you film.
 
@@ -71,32 +71,32 @@ Clip quality (720p / 1080p / 1440p) and phone picture (Low / Medium / High). Tha
 - **Choppy preview:** set *Phone preview* to Low or lower its frame rate. The recording on the PC is
   not affected by the preview.
 - The link's code (`k=...`) keeps other people on your network from using the camera. It is stored in
-  `%LOCALAPPDATA%\Jibbers\PhoneCam\code.txt`; delete that file to get a new one.
+  `%LOCALAPPDATA%\Jibbers\JibCam\code.txt`; delete that file to get a new one.
 
 ## How it works
 
 | File | What it does |
 | --- | --- |
-| [PhoneCamMod.cs](PhoneCam/PhoneCamMod.cs) | Settings, the `FollowCam.LateUpdate` pre-hook, replay events, on-screen link |
-| [Integration/VirtualCam.cs](PhoneCam/Integration/VirtualCam.cs) | Our own camera in the replay (the game's is left alone), its render texture, the JPEG preview, the PC preview |
-| [Integration/ClipRecorder.cs](PhoneCam/Integration/ClipRecorder.cs) | MP4 recording with Windows' Media Foundation encoder (adapted from the loader repo's Phone Camera mod) |
-| [Server/WebServer.cs](PhoneCam/Server/WebServer.cs) | A small HTTPS server on its own threads: the page, the picture (long-polled JPEGs), the phone's pose and presses |
-| [Server/Certificate.cs](PhoneCam/Server/Certificate.cs) | The self-signed certificate for the PC's addresses and the access code |
-| [PhoneLink.cs](PhoneCam/PhoneLink.cs) | Hands data between the server threads and the game's main thread |
-| [CamMath.cs](PhoneCam/CamMath.cs) | Quaternion math in Unity's axes |
-| [Qr/QrCode.cs](PhoneCam/Qr/QrCode.cs), [Qr/QrArt.cs](PhoneCam/Qr/QrArt.cs), [Integration/QrPanel.cs](PhoneCam/Integration/QrPanel.cs) | A QR encoder, the styled card it's drawn as, and showing it on screen |
-| [web/index.html](PhoneCam/web/index.html) | The phone page: device orientation to a camera direction, stick, zoom, record |
+| [JibCamMod.cs](JibCam/JibCamMod.cs) | Settings, the `FollowCam.LateUpdate` pre-hook, replay events, on-screen link |
+| [Integration/VirtualCam.cs](JibCam/Integration/VirtualCam.cs) | Our own camera in the replay (the game's is left alone), its render texture, the JPEG preview, the PC preview |
+| [Integration/ClipRecorder.cs](JibCam/Integration/ClipRecorder.cs) | MP4 recording with Windows' Media Foundation encoder (adapted from the loader repo's Phone Camera mod) |
+| [Server/WebServer.cs](JibCam/Server/WebServer.cs) | A small HTTPS server on its own threads: the page, the picture (long-polled JPEGs), the phone's pose and presses |
+| [Server/Certificate.cs](JibCam/Server/Certificate.cs) | The self-signed certificate for the PC's addresses and the access code |
+| [PhoneLink.cs](JibCam/PhoneLink.cs) | Hands data between the server threads and the game's main thread |
+| [CamMath.cs](JibCam/CamMath.cs) | Quaternion math in Unity's axes |
+| [Qr/QrCode.cs](JibCam/Qr/QrCode.cs), [Qr/QrArt.cs](JibCam/Qr/QrArt.cs), [Integration/GameOverlay.cs](JibCam/Integration/GameOverlay.cs) | A QR encoder, the styled code it's drawn as, and showing it on screen |
+| [Web/WebPage.cs](JibCam/Web/WebPage.cs) | The phone page (HTML kept as C#): device orientation to a camera direction, zoom, record |
+| [Web/WebAssets.cs](JibCam/Web/WebAssets.cs) | The page's fonts and keep-awake video, as base64 |
 
 Phones only let a web page read the motion sensors over HTTPS, which is why the mod serves its page
 with its own certificate. The page uses plain HTTPS requests (no WebSockets), since phones accept a
 self-signed certificate for a page more readily than for a WebSocket.
 
-Tests that run without the game (math, the HTTPS server, the MP4 encoder, QR codes), then a scan
-check of the QR codes they wrote (`pip install zxing-cpp opencv-python` for it):
+Tests that run without the game (math, the HTTPS server, the MP4 encoder, the FMOD tap against
+the game's own `fmodstudio.dll` when it's installed, QR codes written as PNGs to the given folder):
 
 ```powershell
-dotnet run --project PhoneCam.Tests -c Release -- qr-out
-python PhoneCam.Tests\qr_check.py qr-out
+dotnet run --project JibCam.Tests -c Release -- qr-out
 ```
 
 Clips are recorded in real time at 60 fps with the game's sound (while filming, the game is heard from the phone's camera), so slow motion in the replay is recorded

@@ -4,9 +4,9 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using Jibbers.Sdk;
-using PhoneCam;
-using PhoneCam.Integration;
-using PhoneCam.Server;
+using JibCam;
+using JibCam.Integration;
+using JibCam.Server;
 
 // `dotnet run -- keepawake <path>`: writes the phone page's keep-the-screen-on video.
 if (args.Length == 2 && args[0] == "keepawake")
@@ -85,14 +85,14 @@ using (var h = new HttpClient())
     Check(pr.IsSuccessStatusCode && (await pr.Content.ReadAsStringAsync()).Contains("Jib Cam"), "plain HTTP serves the page (no certificate warning)");
     var kv = await h.GetAsync($"http://127.0.0.1:{port + 1}/keepawake.mp4?k=abc234");
     Check(kv.IsSuccessStatusCode && (await kv.Content.ReadAsByteArrayAsync()).Length > 500, "the keep-awake video is served");
-    foreach (var font in new[] { "barlow-bold", "barlow-xbold", "inconsolata" })
+    foreach (var font in new[] { "barlow-xbold", "inconsolata" })
     {
         var fr = await h.GetAsync($"http://127.0.0.1:{port + 1}/fonts/{font}.woff2");
         var fb = await fr.Content.ReadAsByteArrayAsync();
         Check(fr.IsSuccessStatusCode && fb.Length > 1000 && fb[0] == (byte)'w' && fb[3] == (byte)'2' && fr.Headers.CacheControl?.MaxAge is not null, $"the game font {font} is served (no code needed, cached)");
     }
 }
-using var http = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Subject == "CN=Jibbers Phone Cam" });
+using var http = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Subject == "CN=Jibbers Jib Cam" });
 var baseUrl = $"https://127.0.0.1:{port}";
 var pageRes = await http.GetAsync(baseUrl + "/?k=abc234");
 var pageText = await pageRes.Content.ReadAsStringAsync();
@@ -120,7 +120,7 @@ for (var i = 0; i < 200; i++) await http.PostAsync(baseUrl + "/input?k=abc234", 
 Check(sw.ElapsedMilliseconds < 4000 && link.TakeLook().Yaw == 100, $"200 inputs in {sw.ElapsedMilliseconds} ms, every drag counted");
 Check((await http.GetAsync(baseUrl + "/clip?k=abc234")).StatusCode == HttpStatusCode.NotFound, "no clip yet: 404");
 // The QR code's short link (capitals) goes on to the page with the code.
-using (var noFollow = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Subject == "CN=Jibbers Phone Cam" }))
+using (var noFollow = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Subject == "CN=Jibbers Jib Cam" }))
 {
     var redirect = await noFollow.GetAsync(baseUrl + "/ABC234");
     Check(redirect.StatusCode == HttpStatusCode.Found && redirect.Headers.Location?.OriginalString == "/?k=abc234", "GET /ABC234 sends on to /?k=abc234");
@@ -155,7 +155,7 @@ Check((await http.PostAsync(baseUrl + "/audio?k=abc234&t=1", new ByteArrayConten
 }
 
 // ---- the MP4 encoder (Windows Media Foundation) ----
-var mp4 = Path.Combine(Path.GetTempPath(), "phonecam-test.mp4");
+var mp4 = Path.Combine(Path.GetTempPath(), "jibcam-test.mp4");
 try
 {
     var st = ClipRecorder.EncodeForTest(mp4, 640, 360, 60);
@@ -172,7 +172,7 @@ try
     st = ClipRecorder.EncodeForTest(mp4, 1920, 1080, 120, withSound: true, skip: false);
     var perFrame = esw.Elapsed.TotalMilliseconds / 120;
     Check(st.Written == 120 && perFrame < 1000.0 / 60, $"1080p60: {perFrame:0.0} ms a frame (under 16.7), {(st.Hardware != 0 ? "graphics card" : "software")} encoder");
-    var keep = Path.Combine(Path.GetTempPath(), "phonecam-test-sound.mp4");
+    var keep = Path.Combine(Path.GetTempPath(), "jibcam-test-sound.mp4");
     File.Copy(mp4, keep, true);
 }
 finally { if (File.Exists(mp4)) File.Delete(mp4); }
@@ -194,7 +194,7 @@ unsafe
 }
 
 // ---- JPEG (Windows' encoder, off the game's thread) ----
-using (var jpegEncoder = new PhoneCam.Imaging.JpegEncoder())
+using (var jpegEncoder = new JibCam.Imaging.JpegEncoder())
 {
     int jw = 320, jh = 180;
     var bgra = new byte[jw * jh * 4];
@@ -203,11 +203,11 @@ using (var jpegEncoder = new PhoneCam.Imaging.JpegEncoder())
     var jpeg = jpegEncoder.Encode(bgra, jw, jh, 0.7f);
     for (var i = 0; i < 20; i++) jpegEncoder.Encode(bgra, jw, jh, 0.7f);
     Check(jpeg.Length > 500 && jpeg[0] == 0xFF && jpeg[1] == 0xD8 && jpeg[^2] == 0xFF && jpeg[^1] == 0xD9, $"BGRA encodes to a JPEG ({jpeg.Length} bytes, {jsw.ElapsedMilliseconds / 21.0:0.0} ms each)");
-    File.WriteAllBytes(Path.Combine(Path.GetTempPath(), "phonecam-test.jpg"), jpeg);
+    File.WriteAllBytes(Path.Combine(Path.GetTempPath(), "jibcam-test.jpg"), jpeg);
 
     // The picture stream: one response, frames with their time.
     link.PublishFrame(jpeg, 1234);
-    using var streamClient = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Subject == "CN=Jibbers Phone Cam" });
+    using var streamClient = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, c, _, _) => c?.Subject == "CN=Jibbers Jib Cam" });
     using var sres = await streamClient.GetAsync(baseUrl + "/stream?k=abc234", HttpCompletionOption.ResponseHeadersRead);
     var sstream = await sres.Content.ReadAsStreamAsync();
     async Task<byte[]> ReadExactly(int n) { var b = new byte[n]; var got = 0; while (got < n) { var r = await sstream.ReadAsync(b.AsMemory(got)); if (r == 0) throw new EndOfStreamException(); got += r; } return b; }
@@ -223,15 +223,15 @@ using (var jpegEncoder = new PhoneCam.Imaging.JpegEncoder())
         $"GET /stream pushes each picture with its time ({tsw.ElapsedMilliseconds} ms to the next)");
 }
 
-// ---- QR codes: written as PNGs, decoded by OpenCV (python) ----
-var qrDir = args.Length > 0 ? args[0] : Path.Combine(Path.GetTempPath(), "phonecam-qr");
+// ---- QR codes: written as PNGs (plain and as the game draws them) to check with any QR reader ----
+var qrDir = args.Length > 0 ? args[0] : Path.Combine(Path.GetTempPath(), "jibcam-qr");
 Directory.CreateDirectory(qrDir);
 // The links as the game shows them: capitals (alphanumeric mode), level M. The last one can't be: bytes.
 var texts = new[] { "HTTPS://192.168.1.20:47830/K7Q2MX", "HTTPS://10.0.0.5:47830/ABCDEF", "HTTPS://192.168.100.200:47830/ZZZZZZ",
     "https://192.168.100.200:65000/?k=zzzzzz&extra=padding" };
 for (var t = 0; t < texts.Length; t++)
 {
-    var qr = PhoneCam.Qr.QrCode.EncodeCompact(texts[t], out var version);
+    var qr = JibCam.Qr.QrCode.EncodeCompact(texts[t], out var version);
     File.WriteAllText(Path.Combine(qrDir, $"qr{t}.txt"), texts[t]);
     // Plain: black squares (checks the encoder alone).
     var n = qr.GetLength(0); var px = 8; var side = (n + 8) * px;
@@ -244,7 +244,7 @@ for (var t = 0; t < texts.Length; t++)
     Png.Write(Path.Combine(qrDir, $"qr{t}-plain.png"), plain, side, side);
     // In game: the joined code on the cream chip, 125 px (1080p) with 6 px padding; drawn here at 1440p's 167 px.
     const int panel = 167, pad = 8, inner = panel - 2 * pad;
-    var ink = PhoneCam.Qr.QrArt.DrawJoined(qr, inner, 0.6f, (0x2e, 0x22, 0x40));
+    var ink = JibCam.Qr.QrArt.DrawJoined(qr, inner, 0.6f, (0x2e, 0x22, 0x40));
     var card = new byte[panel * panel * 4];
     for (var y = 0; y < panel; y++) for (var x = 0; x < panel; x++)
     {

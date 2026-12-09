@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>Sound for a clip: stereo float frames on a running count, and where a moment falls on it.</summary>
 internal interface IAudioTap

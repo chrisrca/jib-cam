@@ -1,4 +1,4 @@
-namespace PhoneCam.Qr;
+namespace JibCam.Qr;
 
 /// <summary>
 /// Draws a QR code as a styled card: a white rounded card, round dots, rounded corner "eyes",

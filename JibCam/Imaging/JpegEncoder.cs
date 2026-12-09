@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace PhoneCam.Imaging;
+namespace JibCam.Imaging;
 
 /// <summary>
 /// JPEG encoding with Windows' own imaging library (WIC), on any thread: the phone's picture is

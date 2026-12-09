@@ -1,9 +1,9 @@
 using Jibbers.Sdk;
 using Jibbers.Sdk.Interop;
 using Jibbers.Sdk.Symbols;
-using PhoneCam.Qr;
+using JibCam.Qr;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>What the overlay shows this frame.</summary>
 /// <param name="Url">The phone link, as a QR code.</param>
@@ -165,7 +165,7 @@ internal sealed unsafe class GameOverlay : IDisposable
             if (built) return true;
         }
         Dispose();
-        canvas = OwnedGameObject.Create("Mod_PhoneCam_Overlay");
+        canvas = OwnedGameObject.Create("Mod_JibCam_Overlay");
         Unity.CallStatic(Unity.Class("UnityEngine.Object"), "DontDestroyOnLoad", canvas.Target);
         var c = canvas.AddComponent("UnityEngine.Canvas");
         UnityProperties.Set(c, "set_renderMode", 0); // ScreenSpaceOverlay
@@ -174,7 +174,7 @@ internal sealed unsafe class GameOverlay : IDisposable
         UnityProperties.Set(scaler, "set_uiScaleMode", 1); // ScaleWithScreenSize
         UnityProperties.Set(scaler, "set_referenceResolution", new Vector2(1920, 1080));
         UnityProperties.Set(scaler, "set_matchWidthOrHeight", 0.5f);
-        holder = OwnedGameObject.Create("Mod_PhoneCam_Holder");
+        holder = OwnedGameObject.Create("Mod_JibCam_Holder");
         UnityProperties.Set(holder.Target, "SetActive", false);
         Unity.CallStatic(Unity.Class("UnityEngine.Object"), "DontDestroyOnLoad", holder.Target);
 

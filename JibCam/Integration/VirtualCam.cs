@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 using Jibbers.Sdk;
 using Jibbers.Sdk.Interop;
 using Jibbers.Sdk.Symbols;
-using PhoneCam.Imaging;
+using JibCam.Imaging;
 using Follow = Jibbers.Sdk.Game.Camera.Follow;
 using ReplayRecorder = Jibbers.Sdk.Game.Replay.Recorder;
 
-namespace PhoneCam.Integration;
+namespace JibCam.Integration;
 
 /// <summary>
 /// The phone's camera in the replay: a camera of our own (the game's is left alone), aimed by the
@@ -241,7 +241,7 @@ internal sealed unsafe class VirtualCam : IDisposable
     nint Camera(nint game)
     {
         if (Alive(camera)) return camera!.Target;
-        using var go = OwnedGameObject.Create("Mod_PhoneCam");
+        using var go = OwnedGameObject.Create("Mod_JibCam");
         Unity.CallStatic(Unity.Class("UnityEngine.Object"), "DontDestroyOnLoad", go.Target);
         var cam = go.AddComponent("UnityEngine.Camera");
         CopyLook(game, cam);
@@ -638,7 +638,7 @@ internal sealed unsafe class VirtualCam : IDisposable
         fixed (byte* d = buffer) Buffer.MemoryCopy((void*)pixels, d, buffer.Length, length);
         if (jpegThread is null)
         {
-            jpegThread = new Thread(JpegLoop) { IsBackground = true, Name = "PhoneCam JPEG" };
+            jpegThread = new Thread(JpegLoop) { IsBackground = true, Name = "JibCam JPEG" };
             jpegThread.Start();
         }
         // Behind? The newest picture wins.

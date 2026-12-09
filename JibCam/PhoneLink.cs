@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Jibbers.Sdk;
 
-namespace PhoneCam;
+namespace JibCam;
 
 /// <summary>
 /// The phone's sticks and modes as last sent. Looking arrives separately as summed turns
