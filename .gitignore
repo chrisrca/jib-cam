@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+
+# The Jibbers SDK: the build uses the copy installed with the mod loader (or put one here yourself)
+lib/
+
+# IDE and OS clutter
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Test leftovers
+*.wav
+*.mp4
+!PhoneCam/web/keepawake.mp4
+__pycache__/

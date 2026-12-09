@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Jib Cam: a Jibbers C# mod. Build:   dotnet build -c Release
+    With the game at JibbersGame (and the mod loader installed) the DLL is copied to <game>\JibbersMods\cs\.
+    Pass -p:JibbersNoInstall=true to only build.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>PhoneCam</AssemblyName>
+    <RootNamespace>PhoneCam</RootNamespace>
+    <Version>1.0.0</Version>
+    <JibbersGame Condition="'$(JibbersGame)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Jibbers</JibbersGame>
+    <!-- The SDK: the copy installed in the game, else the one built from the JibbersModLoader repo (lib\). -->
+    <JibbersSdk Condition="'$(JibbersSdk)' == '' And Exists('$(JibbersGame)\JibbersMods\dotnet\Jibbers.Sdk.dll')">$(JibbersGame)\JibbersMods\dotnet\Jibbers.Sdk.dll</JibbersSdk>
+    <JibbersSdk Condition="'$(JibbersSdk)' == ''">$(MSBuildThisFileDirectory)..\lib\Jibbers.Sdk.dll</JibbersSdk>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Private=false: the game already has the SDK. -->
+    <Reference Include="Jibbers.Sdk">
+      <HintPath>$(JibbersSdk)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- The phone's web page ships inside the DLL. -->
+    <EmbeddedResource Include="web\index.html" LogicalName="PhoneCam.index.html" />
+    <EmbeddedResource Include="web\keepawake.mp4" LogicalName="PhoneCam.keepawake.mp4" />
+    <!-- The game's own fonts (SIL Open Font License, see web\fonts\OFL-*.txt), for the phone page. -->
+    <EmbeddedResource Include="web\fonts\*.woff2" LogicalName="PhoneCam.fonts.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Only install when the mod loader is there (JibbersMods\cs exists). -->
+  <Target Name="InstallToGame" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And Exists('$(JibbersGame)\JibbersMods\cs') And '$(JibbersNoInstall)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(JibbersGame)\JibbersMods\cs" />
+    <Message Importance="high" Text="Installed $(TargetFileName) to $(JibbersGame)\JibbersMods\cs (restart the game)" />
+  </Target>
+
+</Project>
